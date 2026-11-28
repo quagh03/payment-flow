@@ -1,6 +1,8 @@
 # F2. Envelope
 
-`common-core` is the response contract. It is plain Java, so the gateway can use it later.
+`common-core` is the response contract. It is plain Java, so the gateway can use it later. The compile classpath is the JDK. The records carry no Jackson annotations. Serialization belongs to `common-web`.
+
+`ApiResponse` and `ApiError` live in `dev.paymentflow.common.api`. `ErrorCode`, `CommonErrorCode`, and `BusinessException` live in `dev.paymentflow.common.error`.
 
 - Depends on: [F1](../f1-reactor/README.md)
 - Spec scenario: success and error shapes, without HTTP

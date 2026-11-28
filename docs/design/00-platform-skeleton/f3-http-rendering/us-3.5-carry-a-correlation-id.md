@@ -7,8 +7,11 @@ As an API client, I want each call to have one correlation id, so that I can quo
 
 ## Acceptance
 
-- [ ] A request without `X-Correlation-Id` gets a UUID. The response header, the body, the value the controller reads from `Correlation.current()`, and the log line are that same UUID.
-- [ ] A request that sends `abc-123` gets `abc-123` back in the header, the body, the controller, and the log.
-- [ ] A blank header, a value longer than 128 characters, or a value with a control character is replaced with a generated UUID.
-- [ ] The id is bound as a `ScopedValue` for the request and copied into the MDC under `correlationId`. The MDC entry is removed when the request ends.
-- [ ] `paymentflow.web.enabled=false` switches the auto-configuration off. Each bean is created only when the application does not define its own.
+- [ ] A request without `X-Correlation-Id` gets a UUID from `UUID.randomUUID().toString()`. The response header, body `correlationId`, `data.correlationId`, and the log are that same value.
+- [ ] A request that sends `abc-123` gets `abc-123` back in the header, the body, the value `Correlation.current()` returns inside the controller, and the log.
+- [ ] A header that is blank after `String.trim()`, longer than 128 UTF-16 code units, or containing an ISO control character is replaced with a new UUID. The response does not contain the rejected text. A trimmed value of length 128 is kept. Only the first header value is considered.
+- [ ] The id is bound with `ScopedValue.where(Correlation.ID, id)` for the servlet `REQUEST` dispatch and copied into the MDC under `correlationId`. A `finally` block removes the MDC entry when the request ends.
+- [ ] `GET /it/ok` logs the fixed message `it-ok`, which does not contain the id. The capture contains `it-ok` and the id, so the id came from the console pattern.
+- [ ] `CorrelationLoggingEnvironmentPostProcessor` adds a last-ranked property `logging.pattern.correlation=[%X{correlationId:-}] `, including the trailing space. A value the application sets wins.
+- [ ] The filter sets the response header before the chain and does not wrap the request. Callers read `Correlation.current()`.
+- [ ] `paymentflow.web.enabled=false` creates no `CorrelationFilter`, `ApiExceptionHandler`, or `JsonMapperBuilderCustomizer`. An application that declares its own `CorrelationFilter` gets that bean and not a second one.
