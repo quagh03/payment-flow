@@ -90,7 +90,9 @@ Not in this slice, on purpose: identity, accounts, payments, `common-security`, 
 
 ## Later specs
 
-All still documents only. SPEC-01 through SPEC-09 are `draft`. SPEC-10 and SPEC-11 are `idea`. None of their services exist.
+SPEC-01 is `draft` and now has a design: [01-identity-and-gateway](design/01-identity-and-gateway/README.md). Build order there is F1 and F3 in either order, then F2, then F4. No `services/` module and no `common-security` exist yet. Coding waits until the spec is `ready`.
+
+SPEC-02 through SPEC-09 are `draft` documents only. SPEC-10 and SPEC-11 are `idea`. None of their services exist.
 
 ## Log
 
@@ -100,3 +102,4 @@ All still documents only. SPEC-01 through SPEC-09 are `draft`. SPEC-10 and SPEC-
 | 2026-11-28 | Added the SPEC-00 local stack in `infra/docker-compose.yml` (Postgres, Kafka, Redis, RabbitMQ, Mailpit). Removed the empty `infra/docker-compose.yaml` stub. |
 | 2026-11-28 | Added `.gitlab-ci.yml`: one `verify` job, `./mvnw -B verify` on Java 25, Maven cache under the project, path rules for `common/` and the build files. |
 | 2026-11-28 | Replaced `.gitlab-ci.yml` with `.github/workflows/verify.yml`. Same `verify` job and path rules, on pull requests and pushes to `develop`. Design section 8, US-5.1, and the architecture tree name the workflow. |
+| 2026-11-28 | Added the SPEC-01 design under `docs/design/01-identity-and-gateway`. No service code. The spec stays `draft`. |
