@@ -7,7 +7,9 @@ As an API client, I want a controller that returns `ApiResponse.ok(data)` to res
 
 ## Acceptance
 
-- [ ] `GET /it/ok` is 200.
-- [ ] The body has those five fields. `code` is `SUCCESS`. There is no `errors` field.
-- [ ] `timestamp` is an ISO-8601 UTC instant.
-- [ ] The test application does not `@Import` the auto-configuration. The imports file loads it.
+- [ ] `GET /it/ok` is 200 and `application/json`. A charset on the content type still passes.
+- [ ] The body has `code` `SUCCESS`, `message` `OK`, `data`, `correlationId`, and `timestamp`. There is no `errors` field.
+- [ ] `data` is an `Echo` whose `correlationId` is `Correlation.current()` read inside the controller.
+- [ ] `timestamp` matches `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$`.
+- [ ] `ItApplication` does not `@Import` the auto-configuration and does not set `scanBasePackages`. The imports file is what loads the beans.
+- [ ] Nulls are omitted by one `JsonMapperBuilderCustomizer`. The mapper is Boot's Jackson 3 `JsonMapper`. This slice does not replace it and does not register a `JavaTimeModule`.

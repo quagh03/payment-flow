@@ -7,8 +7,9 @@ As a developer, I want a pipeline job to run `./mvnw verify` on Java 25, so that
 
 ## Acceptance
 
-- [ ] `.gitlab-ci.yml` has one job, on `eclipse-temurin:25-jdk`, and the script is `./mvnw -B verify`.
-- [ ] A change under `common/**/*` selects that job. So does a change to the root POM, the wrapper, or the CI file.
-- [ ] A docs-only change does not select the job.
-- [ ] Compose is not started in the job.
-- [ ] The job does not add path filters for future services.
+- [ ] `.gitlab-ci.yml` has one stage and one job, `verify`, on `eclipse-temurin:25-jdk`. The script is `./mvnw -B verify`. The job does not install Maven.
+- [ ] The cache stores `.m2/repository`. `MAVEN_OPTS` sets `maven.repo.local` to `$CI_PROJECT_DIR/.m2/repository`, so the cache and the repository Maven writes are the same directory.
+- [ ] On a merge request or the default branch, a change under `common/**/*`, `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/**/*`, or `.gitlab-ci.yml` selects the job.
+- [ ] The first push of the default branch selects the job when `CI_COMMIT_BEFORE_SHA` is `0000000000000000000000000000000000000000`.
+- [ ] A docs-only change does not select the job. A branch pipeline that is neither a merge request nor the default branch does not run it.
+- [ ] Compose is not started. The job does not add path filters for future services.
