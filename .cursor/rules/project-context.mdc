@@ -1,0 +1,22 @@
+---
+description: Read and update the brownfield project context
+alwaysApply: true
+---
+
+# Project context
+
+This is a brownfield repo. `docs/context.md` is the working picture of what exists. Specs, ADRs, and the architecture describe what to build and why. The status board in `docs/README.md` is the human's record of spec status.
+
+Before changing code or docs:
+
+1. Read `docs/context.md`.
+2. Read `docs/constitution.md` when the task is implementation.
+3. Stay inside the spec the user named. Do not start the next spec. Do not set a spec or story to done, and do not edit the status board, unless the user asks.
+
+After a change that alters what is built, how to build it, or where work stands:
+
+1. Update the matching section of `docs/context.md` in the same change.
+2. Add one line to its log: date, what changed, which paths.
+3. Leave the status board and story checkboxes alone unless the user asked to tick them.
+
+Skip the update for a question that changed nothing, or for an edit that does not change the picture in `docs/context.md`.
