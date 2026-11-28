@@ -7,9 +7,9 @@ As a developer, I want to throw `BusinessException(errorCode)` from service code
 
 ## Acceptance
 
-- [ ] `ErrorCode` is an interface in `dev.paymentflow.common.error` with `code()`, `httpStatus()` as an `int`, and `defaultMessage()`. It is not sealed. A service enum in another jar can implement it.
-- [ ] `BusinessException` is a `RuntimeException` and is not final. `getMessage()` is `errorCode.code()`. It keeps the error code and a copied error list. `getErrorCode()` and `getErrors()` are the accessors.
-- [ ] A one-argument constructor uses an empty error list. The two-argument constructor copies with `List.copyOf`. A null list or a null element fails in the constructor. `getErrors()` is unmodifiable.
-- [ ] No constructor takes a free-text client message or a `Throwable` cause. The JSON sentence stays `errorCode.defaultMessage()`, chosen later by the handler.
-- [ ] `BusinessExceptionTest` shows the message, the one-argument empty list, and that mutating the input list after construction leaves `getErrors()` unchanged.
-- [ ] `common-core` has no Spring dependency. The enforcer rule fails `./mvnw verify` if `org.springframework` or `org.springframework.boot` appears, including transitively and in test scope.
+- [x] `ErrorCode` is an interface in `dev.paymentflow.common.error` with `code()`, `httpStatus()` as an `int`, and `defaultMessage()`. It is not sealed. A service enum in another jar can implement it.
+- [x] `BusinessException` is a `RuntimeException` and is not final. `getMessage()` is `errorCode.code()`. It keeps the error code and a copied error list. `getErrorCode()` and `getErrors()` are the accessors.
+- [x] A one-argument constructor uses an empty error list. The two-argument constructor copies with `List.copyOf`. A null list or a null element fails in the constructor. `getErrors()` is unmodifiable.
+- [x] No constructor takes a free-text client message or a `Throwable` cause. The JSON sentence stays `errorCode.defaultMessage()`, chosen later by the handler.
+- [x] `BusinessExceptionTest` shows the message, the one-argument empty list, and that mutating the input list after construction leaves `getErrors()` unchanged.
+- [x] `common-core` has no Spring dependency. The enforcer rule fails `./mvnw verify` if `org.springframework` or `org.springframework.boot` appears, including transitively and in test scope.
