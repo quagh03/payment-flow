@@ -5,10 +5,19 @@ import dev.paymentflow.common.api.ApiResponse;
 import dev.paymentflow.common.correlation.Correlation;
 import dev.paymentflow.common.error.BusinessException;
 import dev.paymentflow.common.error.ErrorCode;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Valid;
+import jakarta.validation.Validation;
+import jakarta.validation.constraints.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -42,9 +51,40 @@ public class ItController {
     throw new IllegalStateException(new BusinessException(ItErrorCode.TEST_UNPROCESSABLE));
   }
 
+  @GetMapping("/it/boom")
+  public void boom() {
+    throw new IllegalStateException("database password is swordfish");
+  }
+
+  @PostMapping("/it/validate")
+  public void validate(@Valid @RequestBody ValidateBody body) {
+  }
+
+  @GetMapping("/it/constraint")
+  public void constraint() {
+    try (var factory = Validation.buildDefaultValidatorFactory()) {
+      var violations = factory.getValidator().validate(new ConstrainedAmount());
+      throw new ConstraintViolationException(violations);
+    }
+  }
+
+  @GetMapping("/it/required")
+  public void required(@RequestParam String amount) {
+  }
+
+  @GetMapping("/it/status")
+  public void status() {
+    throw new ResponseStatusException(HttpStatus.I_AM_A_TEAPOT, "database password is swordfish");
+  }
+
   static class UnprocessablePayment extends BusinessException {
     UnprocessablePayment(ErrorCode errorCode, List<ApiError> errors) {
       super(errorCode, errors);
     }
+  }
+
+  static final class ConstrainedAmount {
+    @NotNull
+    private String amount;
   }
 }
