@@ -7,8 +7,8 @@ As an API client, I want a thrown `BusinessException` to come back as that code'
 
 ## Acceptance
 
-- [ ] `GET /it/business` is 422.
-- [ ] Body `code` is `TEST_UNPROCESSABLE` and `message` is `Cannot be processed`. `errors[0].field` is `amount` and `errors[0].message` is `must be greater than 0`. There is no `data` field.
-- [ ] The handler builds the body only through `ApiResponse.fail`. The status on the `ResponseEntity` is `errorCode.httpStatus()`.
-- [ ] The log contains `Business failure TEST_UNPROCESSABLE` and does not contain `BusinessException`. The warn call passes the code and does not pass the throwable.
-- [ ] A subclass of `BusinessException` is handled by the same method. The handler does not unwrap a nested cause.
+- [x] `GET /it/business` is 422.
+- [x] Body `code` is `TEST_UNPROCESSABLE` and `message` is `Cannot be processed`. `errors[0].field` is `amount` and `errors[0].message` is `must be greater than 0`. There is no `data` field.
+- [x] The handler builds the body only through `ApiResponse.fail`. The status on the `ResponseEntity` is `errorCode.httpStatus()`.
+- [x] The log contains `Business failure TEST_UNPROCESSABLE` and does not contain `BusinessException`. The warn call passes the code and does not pass the throwable.
+- [x] A subclass of `BusinessException` is handled by the same method. The handler does not unwrap a nested cause.

@@ -23,6 +23,12 @@ public class CommonWebAutoConfiguration {
 
   @Bean
   @ConditionalOnMissingBean
+  public ApiExceptionHandler apiExceptionHandler() {
+    return new ApiExceptionHandler();
+  }
+
+  @Bean
+  @ConditionalOnMissingBean
   public JsonMapperBuilderCustomizer omitNullJsonValues() {
     return builder -> builder.changeDefaultPropertyInclusion(inclusion ->
         inclusion.withValueInclusion(JsonInclude.Include.NON_NULL));
