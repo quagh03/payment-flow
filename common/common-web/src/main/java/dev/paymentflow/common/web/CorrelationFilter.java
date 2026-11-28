@@ -18,7 +18,12 @@ public class CorrelationFilter extends OncePerRequestFilter {
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
-    String id = UUID.randomUUID().toString();
+    // Get correlationId from request if exist
+    String incoming = request.getHeader("X-Correlation-Id");
+    String id = (incoming != null && !incoming.isBlank())
+        ? incoming.trim()
+        : UUID.randomUUID().toString();
+
     try {
       ScopedValue.where(Correlation.ID, id).call(() -> {
         chain.doFilter(request, response);
