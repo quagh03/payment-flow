@@ -11,6 +11,7 @@ A learning project: a bank customer sends money to an account at another bank, t
 | [architecture/overview.md](architecture/overview.md) | How the system is shaped | When the structure changes |
 | [adr/](adr/README.md) | Why a choice was made | When a choice is made or reversed |
 | [specs/](specs/README.md) | What to build next, and how to know it is done | As you work |
+| [design/](design/README.md) | How an accepted spec is built, feature by feature | When that spec's design changes |
 
 Read the constitution and this board first. Open a spec when you are about to build it. Open the architecture when the spec points at a rule you do not remember.
 
@@ -35,11 +36,11 @@ Status is yours to change. An AI does not move a spec to `done`, and it does not
 
 ## Status board
 
-Current focus: none yet. Set this line when you start.
+Current focus: SPEC-00 platform skeleton.
 
 | Spec | Status | Note |
 |------|--------|------|
-| [SPEC-00 Platform skeleton](specs/00-platform-skeleton.md) | draft | Start here |
+| [SPEC-00 Platform skeleton](specs/00-platform-skeleton.md) | ready | [Design](design/00-platform-skeleton/README.md) |
 | [SPEC-01 Identity and gateway](specs/01-identity-and-gateway.md) | draft | Login, service tokens, gateway |
 | [SPEC-02 Accounts and internal transfer](specs/02-accounts-and-internal-transfer.md) | draft | Ledger, holds, one local transaction |
 | [SPEC-03 Outbound saga](specs/03-outbound-saga.md) | draft | Kafka saga, stub rail that always approves |
