@@ -19,7 +19,7 @@ public class CorrelationFilter extends OncePerRequestFilter {
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
     // Get correlationId from request if exist
-    String incoming = request.getHeader("X-Correlation-Id");
+    String incoming = request.getHeader(Correlation.HEADER);
     String id = (incoming != null && !incoming.isBlank())
         ? incoming.trim()
         : UUID.randomUUID().toString();
