@@ -47,7 +47,7 @@ payment-flow/
 ├── mvnw.cmd
 ├── .mvn/wrapper/maven-wrapper.properties
 ├── .gitignore
-├── .gitlab-ci.yml
+├── .github/workflows/verify.yml
 ├── common/
 │   ├── pom.xml
 │   ├── common-core/
@@ -879,52 +879,58 @@ Volumes: `postgres-data`, `kafka-data`, `redis-data`, `rabbitmq-data`. Mailpit i
 
 ## 8. CI
 
-`.gitlab-ci.yml`. One stage, one job, `verify`.
+`.github/workflows/verify.yml`. One job, `verify`.
 
 ```yaml
-stages:
-  - verify
+name: verify
 
-verify:
-  stage: verify
-  image: eclipse-temurin:25-jdk
-  cache:
-    key: maven-repository
+on:
+  pull_request:
     paths:
-      - .m2/repository
-  variables:
-    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
-  script:
-    - ./mvnw -B verify
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - common/**/*
-        - pom.xml
-        - mvnw
-        - mvnw.cmd
-        - .mvn/**/*
-        - .gitlab-ci.yml
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_BEFORE_SHA == "0000000000000000000000000000000000000000"
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      changes:
-        - common/**/*
-        - pom.xml
-        - mvnw
-        - mvnw.cmd
-        - .mvn/**/*
-        - .gitlab-ci.yml
+      - "common/**"
+      - "pom.xml"
+      - "mvnw"
+      - "mvnw.cmd"
+      - ".mvn/**"
+      - ".github/workflows/verify.yml"
+  push:
+    branches:
+      - develop
+    paths:
+      - "common/**"
+      - "pom.xml"
+      - "mvnw"
+      - "mvnw.cmd"
+      - ".mvn/**"
+      - ".github/workflows/verify.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    container:
+      image: eclipse-temurin:25-jdk
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: .m2/repository
+          key: maven-repository-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repository-
+      - name: verify
+        run: ./mvnw -B verify
+        env:
+          MAVEN_OPTS: -Dmaven.repo.local=${{ github.workspace }}/.m2/repository
 ```
 
-The image is `eclipse-temurin:25-jdk`. The script is `./mvnw -B verify`. The wrapper is allowed to download Maven. The job does not `apt-get install maven`.
+The image is `eclipse-temurin:25-jdk`. The script is `./mvnw -B verify`. The wrapper is allowed to download Maven. The job does not install Maven.
 
-The cache path and the repository Maven writes have to be the same directory. `MAVEN_OPTS` points Maven at `$CI_PROJECT_DIR/.m2/repository`, which is the directory the cache stores. The default `~/.m2/repository` would miss the cache.
+The cache path and the repository Maven writes have to be the same directory. `MAVEN_OPTS` points Maven at `${{ github.workspace }}/.m2/repository`, which is the directory `actions/cache` stores. The default `~/.m2/repository` would miss the cache. A GitHub cache entry is immutable, so the key includes a hash of the POMs and `restore-keys` falls back to the previous `maven-repository-` entry.
 
-GitLab applies the first matching rule. A merge request runs when one of the listed paths changes. A push to the default branch runs on the same paths. The middle rule has no `changes` clause: a first push of the default branch has `CI_COMMIT_BEFORE_SHA` all zeros and no diff to compare, and the job still runs. A later docs-only push matches none of the path lists, so the job is not created. A branch pipeline that is neither a merge request nor the default branch does not run this job.
+A pull request runs when one of the listed paths changes. A push to `develop`, the default branch, runs on the same paths. GitHub includes every file of a branch's first push in that diff, and `github.event.before` is forty zeros, so the first push of `develop` is selected when it contains one of those paths. A later docs-only push matches none of the path lists, so the workflow is not created. A branch push that is neither a pull request nor `develop` does not run this workflow.
 
 Path filters that skip untouched future services are the deferred acceptance item. They are not added in this slice. There is nothing but `common/` to filter.
 
-Compose is not started in CI. The spec's CI sentence is build and unit tests. The job has no Docker service.
+Compose is not started in CI. The spec's CI sentence is build and unit tests. The job does not start the Compose stack.
 
 ## 9. Acceptance, traced
 

@@ -405,7 +405,7 @@ payment-flow/
 │   ├── architecture/
 │   ├── adr/
 │   └── specs/
-└── .gitlab-ci.yml
+└── .github/workflows/verify.yml
 ```
 
 Rules that keep the monorepo from turning into a distributed monolith:
@@ -529,7 +529,7 @@ Things to experiment with: virtual threads (`spring.threads.virtual.enabled`), c
 
 ### CI/CD
 
-GitLab CI pipeline (the same stages work in Jenkins or GitHub Actions): build, unit tests, integration tests, static analysis, Docker image build. Jobs are filtered by changed paths so a change in one service does not rebuild the others, with a change in `common/` triggering everything that depends on the changed module.
+GitHub Actions pipeline: build, unit tests, integration tests, static analysis, Docker image build. Jobs are filtered by changed paths so a change in one service does not rebuild the others, with a change in `common/` triggering everything that depends on the changed module.
 
 ---
 

@@ -1,0 +1,38 @@
+name: verify
+
+on:
+  pull_request:
+    paths:
+      - "common/**"
+      - "pom.xml"
+      - "mvnw"
+      - "mvnw.cmd"
+      - ".mvn/**"
+      - ".github/workflows/verify.yml"
+  push:
+    branches:
+      - develop
+    paths:
+      - "common/**"
+      - "pom.xml"
+      - "mvnw"
+      - "mvnw.cmd"
+      - ".mvn/**"
+      - ".github/workflows/verify.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    container:
+      image: eclipse-temurin:25-jdk
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: .m2/repository
+          key: maven-repository-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-repository-
+      - name: verify
+        run: ./mvnw -B verify
+        env:
+          MAVEN_OPTS: -Dmaven.repo.local=${{ github.workspace }}/.m2/repository
