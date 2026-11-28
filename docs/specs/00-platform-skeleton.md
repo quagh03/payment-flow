@@ -1,7 +1,6 @@
 # SPEC-00 Platform skeleton
 
-- Status: ready
-- Design: [00-platform-skeleton](../design/00-platform-skeleton/README.md)
+- Status: draft
 - Depends on: nothing
 - Decisions: [0001](../adr/0001-java-25-spring-boot-4.md), [0005](../adr/0005-common-modules.md), [0006](../adr/0006-api-envelope.md), [0013](../adr/0013-maven.md), [0015](../adr/0015-no-discovery-or-config-server.md), [0016](../adr/0016-local-open-tools.md)
 - Context: [architecture overview, platform baseline and common modules](../architecture/overview.md)
