@@ -1,0 +1,95 @@
+# Project context
+
+Living picture of this repository for the next session. Specs say what must be true. This file says what the tree contains today.
+
+Update this file at the end of a change that alters that picture. Add one line to the log. Leave the [status board](README.md) and the story checkboxes alone unless the user asked to tick them.
+
+- Updated: 2026-11-28
+
+## What this is
+
+A learning project: a bank customer sends money to an account at another bank through a simulated switch (Napas, Citad, or VNPay). The target shape is a Java monorepo of small services, Kafka, and an orchestrated saga. Almost none of that is built yet.
+
+This is a brownfield tree: the architecture and SPEC-00 are ahead of the code. Read this file before assuming a service, a Compose stack, or a pipeline exists.
+
+## Where the rest of the truth lives
+
+| Question | File |
+|----------|------|
+| What may every change do? | [constitution.md](constitution.md) |
+| What do the words mean? | [glossary.md](glossary.md) |
+| How is the system shaped? | [architecture/overview.md](architecture/overview.md) |
+| Why was a choice made? | [adr/README.md](adr/README.md) |
+| What is the next slice, and is it accepted? | [README.md](README.md) status board, then one file in [specs/](specs/README.md) |
+| How is the accepted slice built? | [design/](design/README.md) |
+
+The status board is the human's record. An AI does not move a spec to `done` and does not start the next spec.
+
+## How a session works
+
+1. Read this file, then the constitution if the task is implementation.
+2. Code only a spec whose status is `ready`, and only the one the user named. SPEC-00 is the only `ready` spec.
+3. Implement the required checks. Leave deferred checks alone.
+4. If the change alters what is built, how to build it, or where work stands, update the matching section here and append the log.
+5. Do not edit the status board or tick a story unless the user asks.
+
+A question that changes nothing does not need a log line.
+
+`.cursor/rules/project-context.mdc` applies this on every session.
+
+## What exists in the tree
+
+Parent POM `dev.paymentflow:payment-flow:0.1.0-SNAPSHOT`. It extends `spring-boot-starter-parent` **4.2.0** and sets Java to **25**. The only reactor module is `common`. The Maven wrapper is committed (`./mvnw`). `.gitignore` ignores `target/`, `.idea/`, `*.iml`, `.DS_Store`, and `infra/.env`.
+
+There is no `services/`, `simulators/`, `infra/`, `load-tests/`, or `.gitlab-ci.yml`.
+
+### `common-core` (plain Java)
+
+Package root `dev.paymentflow.common`. No Spring on the compile or test classpath. An enforcer rule fails the build if `org.springframework` or `org.springframework.boot` appears.
+
+| Type | Role |
+|------|------|
+| `correlation.Correlation` | `ScopedValue` holder. `current()` is null when unbound. |
+| `api.ApiResponse` | `ok(data)` and `fail(errorCode, errors)`. Records have no Jackson annotations. |
+| `api.ApiError` | One field error: `field`, `message`. |
+| `error.ErrorCode` | Interface: `code()`, `httpStatus()`, `defaultMessage()`. Not sealed. |
+| `error.CommonErrorCode` | `VALIDATION_FAILED` (400), `INTERNAL_ERROR` (500). `code()` is the enum name. |
+| `error.BusinessException` | Unchecked. `getMessage()` is the error code. Carries a copied, unmodifiable error list. No cause and no free-text client message. |
+
+### `common-web` (servlet auto-configuration)
+
+A service gets it by depending on the module. `META-INF/spring/...AutoConfiguration.imports` loads `CommonWebAutoConfiguration`. Callers do not `@Import` it and do not component-scan `dev.paymentflow`.
+
+- Servlet only. `paymentflow.web.enabled=false` turns it off. Each bean is `@ConditionalOnMissingBean`.
+- `CorrelationFilter` binds `Correlation.ID` for the `REQUEST` dispatch, copies it into the MDC key `correlationId`, and sets `X-Correlation-Id` before the chain.
+- `CorrelationLoggingEnvironmentPostProcessor` adds a last-ranked console pattern prefix `[%X{correlationId:-}] `. An application value wins.
+- `ApiExceptionHandler` renders `ApiResponse.fail`. `BusinessException` uses the error code's HTTP status. Validation failures are 400 `VALIDATION_FAILED`. Anything else is 500 `INTERNAL_ERROR` with a fixed message and an empty `errors` list. The body does not include the exception text.
+- One `JsonMapperBuilderCustomizer` omits nulls on Boot's Jackson 3 `JsonMapper`. This module does not replace the mapper.
+
+Tests live in `common-web` as MockMvc integration tests under `dev.paymentflow.common.web.it` (`EnvelopeIT` and the `It*` fixtures). `common-core` has unit tests for the envelope, the exception, and the correlation id.
+
+## SPEC-00, against the tree
+
+Spec: [SPEC-00](specs/00-platform-skeleton.md), status `ready`. Design: [00-platform-skeleton](design/00-platform-skeleton/README.md). Build order there is F1, then F2 and F4 in either order, then F3, then F5.
+
+| Feature | In the tree | Story boxes |
+|---------|-------------|-------------|
+| F1 Reactor | Yes. Parent POM, `common` aggregator, wrapper. | US-1.1 ticked |
+| F2 Envelope | Yes. Types and unit tests above, including `ApiResponse.ok`. | US-2.2 and US-2.3 ticked. US-2.1 still open even though `ApiResponseTest` covers its checks. |
+| F3 HTTP rendering | Yes. `common-web` as above. | US-3.1 through US-3.5 ticked |
+| F4 Local infrastructure | No Compose file. | US-4.1 open |
+| F5 Pipeline | No `.gitlab-ci.yml`. | US-5.1 open |
+
+SPEC-00 acceptance on the spec itself is still all open. Story ticks do not tick the spec.
+
+Not in this slice, on purpose: identity, accounts, payments, `common-security`, `common-messaging`, `common-contracts`, `common-test`, OpenAPI, paging, Prometheus / Grafana / Tempo, virtual threads, and per-service CI path filters.
+
+## Later specs
+
+All still documents only. SPEC-01 through SPEC-09 are `draft`. SPEC-10 and SPEC-11 are `idea`. None of their services exist.
+
+## Log
+
+| Date | Change |
+|------|--------|
+| 2026-11-28 | Created this file from the tree and the SPEC-00 design. Code present: `common-core`, `common-web`. Absent: Compose, CI, every service. `docs/README.md` points here. `.cursor/rules/project-context.mdc` requires later sessions to read and update this file. |
