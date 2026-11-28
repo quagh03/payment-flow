@@ -43,7 +43,9 @@ Parent POM `dev.paymentflow:payment-flow:0.1.0-SNAPSHOT`. It extends `spring-boo
 
 `infra/docker-compose.yml` is the local stack. Project name `payment-flow`. Services are `postgres` (`postgres:18`, database and user `payment_flow`, volume at `/var/lib/postgresql`), `kafka` (`apache/kafka:4.4.0`, KRaft, combined broker and controller, host listener `localhost:9094`), `redis` (`redis:8`, no password), `rabbitmq` (`rabbitmq:4-management`, `guest`/`guest` with `loopback_users` cleared), and `mailpit` (`axllent/mailpit:v1.34.0`, ports 1025 and 8025, no volume). No application container. `POSTGRES_PASSWORD` defaults to `postgres`. `infra/.env` is gitignored.
 
-There is no `services/`, `simulators/`, `load-tests/`, or `.gitlab-ci.yml`.
+`.gitlab-ci.yml` has one stage and one job, `verify`, on `eclipse-temurin:25-jdk`. The script is `./mvnw -B verify`. It does not install Maven and does not start Compose. The cache path is `.m2/repository`, and `MAVEN_OPTS` sets `maven.repo.local` to `$CI_PROJECT_DIR/.m2/repository`. A merge request or the default branch selects the job when `common/**/*`, `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/**/*`, or `.gitlab-ci.yml` changes. The first push of the default branch also selects it. A docs-only change does not, and neither does a branch that is not a merge request or the default branch.
+
+There is no `services/`, `simulators/`, or `load-tests/`.
 
 ### `common-core` (plain Java)
 
@@ -80,7 +82,7 @@ Spec: [SPEC-00](specs/00-platform-skeleton.md), status `ready`. Design: [00-plat
 | F2 Envelope | Yes. Types and unit tests above, including `ApiResponse.ok`. | US-2.2 and US-2.3 ticked. US-2.1 still open even though `ApiResponseTest` covers its checks. |
 | F3 HTTP rendering | Yes. `common-web` as above. | US-3.1 through US-3.5 ticked |
 | F4 Local infrastructure | Yes. `infra/docker-compose.yml` as above. | US-4.1 open |
-| F5 Pipeline | No `.gitlab-ci.yml`. | US-5.1 open |
+| F5 Pipeline | Yes. `.gitlab-ci.yml` as above. | US-5.1 open |
 
 SPEC-00 acceptance on the spec itself is still all open. Story ticks do not tick the spec.
 
@@ -96,3 +98,4 @@ All still documents only. SPEC-01 through SPEC-09 are `draft`. SPEC-10 and SPEC-
 |------|--------|
 | 2026-11-28 | Created this file from the tree and the SPEC-00 design. Code present: `common-core`, `common-web`. Absent: Compose, CI, every service. `docs/README.md` points here. `.cursor/rules/project-context.mdc` requires later sessions to read and update this file. |
 | 2026-11-28 | Added the SPEC-00 local stack in `infra/docker-compose.yml` (Postgres, Kafka, Redis, RabbitMQ, Mailpit). Removed the empty `infra/docker-compose.yaml` stub. |
+| 2026-11-28 | Added `.gitlab-ci.yml`: one `verify` job, `./mvnw -B verify` on Java 25, Maven cache under the project, path rules for `common/` and the build files. |
