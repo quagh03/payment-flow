@@ -1,4 +1,4 @@
-package dev.paymentflow.common.api;
+package dev.paymentflow.common.error;
 
 public interface ErrorCode {
   String code();

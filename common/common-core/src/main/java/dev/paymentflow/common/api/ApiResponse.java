@@ -1,6 +1,7 @@
 package dev.paymentflow.common.api;
 
 import dev.paymentflow.common.correlation.Correlation;
+import dev.paymentflow.common.error.ErrorCode;
 
 import java.time.Instant;
 import java.util.List;
