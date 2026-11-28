@@ -7,7 +7,7 @@ As a developer, I want `ApiResponse.fail(errorCode, errors)` to fill `code`, `me
 
 ## Acceptance
 
-- [ ] `code` and `message` come from the `ErrorCode`. `data` is null.
-- [ ] `errors` is a defensive copy of the list passed in, and an empty list stays an empty list.
-- [ ] `CommonErrorCode` defines `VALIDATION_FAILED` (400, "Request is invalid") and `INTERNAL_ERROR` (500, "An unexpected error occurred"). `code()` is the enum name.
-- [ ] A unit test covers `fail(CommonErrorCode.INTERNAL_ERROR, List.of())`.
+- [x] `code` and `message` come from the `ErrorCode`. `data` is null.
+- [x] `errors` is a defensive copy of the list passed in, and an empty list stays an empty list.
+- [x] `CommonErrorCode` defines `VALIDATION_FAILED` (400, "Request is invalid") and `INTERNAL_ERROR` (500, "An unexpected error occurred"). `code()` is the enum name.
+- [x] A unit test covers `fail(CommonErrorCode.INTERNAL_ERROR, List.of())`.

@@ -19,4 +19,14 @@ public record ApiResponse<T>(
     return new ApiResponse<>(SUCCESS_CODE, "OK", data, null, Correlation.current(), Instant.now());
   }
 
+  public static ApiResponse<Void> fail(ErrorCode errorCode, List<ApiError> errors) {
+    return new ApiResponse<>(
+        errorCode.code(),
+        errorCode.defaultMessage(),
+        null,
+        List.copyOf(errors),
+        Correlation.current(),
+        Instant.now());
+  }
+
 }
